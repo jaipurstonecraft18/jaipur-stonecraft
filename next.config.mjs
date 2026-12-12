@@ -52,7 +52,8 @@ const nextConfig = {
     ],
   },
   experimental: {
-    cpus: 2,
+    cpus: process.env.NEXT_BUILD_CPUS ? Number(process.env.NEXT_BUILD_CPUS) : 2,
+    ...(process.env.NEXT_DISABLE_BUILD_WORKER === "1" ? { webpackBuildWorker: false } : {}),
   },
   async redirects() {
     return [

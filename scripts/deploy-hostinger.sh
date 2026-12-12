@@ -40,7 +40,14 @@ SHARED_CACHE="${SHARED_DIR}/cache/images"
 NODE_BIN_DIR="/opt/alt/alt-nodejs22/root/usr/bin"
 export PATH="${NODE_BIN_DIR}:${PATH}"
 export NODE_ENV="production"
-export NEXT_PRIVATE_MAX_WORKERS=2
+export NEXT_PRIVATE_MAX_WORKERS=1
+export NEXT_BUILD_CPUS=1
+export NEXT_DISABLE_BUILD_WORKER=1
+export UV_THREADPOOL_SIZE=1
+export TOKIO_WORKER_THREADS=1
+export RAYON_NUM_THREADS=1
+export OMP_NUM_THREADS=1
+export VIPS_CONCURRENCY=1
 
 echo "================================================================================"
 echo "JAIPUR STONECRAFT — PRODUCTION DEPLOYMENT RUNNER"
@@ -130,8 +137,12 @@ cd "${NEW_NODEJS_DIR}"
 # Run clean npm install (including sharp linux platform bindings)
 npm ci
 
-# Compile production build with worker constraints
-npm run build
+# Compile production build with strict LVE CPU/thread constraints
+if command -v taskset >/dev/null 2>&1; then
+    taskset -c 0 "${NODE_BIN_DIR}/node" --v8-pool-size=1 ./node_modules/.bin/next build --webpack
+else
+    npm run build
+fi
 
 # Verify build artifacts exist
 if [ ! -f "${NEW_NODEJS_DIR}/.next/BUILD_ID" ] || [ ! -d "${NEW_NODEJS_DIR}/.next/server" ]; then
@@ -231,8 +242,7 @@ mkdir -p "${DOMAIN_ROOT}/public_html/tmp"
 touch "${DOMAIN_ROOT}/public_html/tmp/restart.txt"
 # Clear stale fetch cache while preserving linked image cache
 rm -rf "${NEW_NODEJS_DIR}/.next/cache/fetch-cache" 2>/dev/null || true
-pkill -f "lsnode" 2>/dev/null || true
-pkill -f "next-server" 2>/dev/null || true
+pkill -f "lsnode:${DOMAIN_ROOT}" 2>/dev/null || true
 
 # Step 8: Retain last 4 releases for rollback, remove older ones
 echo "[Cleanup] Retaining recent releases for instant rollback capability..."
