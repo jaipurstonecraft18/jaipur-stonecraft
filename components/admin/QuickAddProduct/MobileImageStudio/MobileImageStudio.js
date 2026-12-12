@@ -5,7 +5,7 @@ import Cropper from "cropperjs";
 import "cropperjs/dist/cropper.css";
 import styles from "./MobileImageStudio.module.css";
 
-const WATERMARK_SVG_URL = "/images/brand/jaipur-stonecraft-watermark.png";
+const WATERMARK_SVG_URL = "/images/brand/jaipur-stonecraft-watermark.png?v=20261212";
 
 /**
  * Normalizes watermark geometry relative to the crop dimensions.
@@ -13,7 +13,7 @@ const WATERMARK_SVG_URL = "/images/brand/jaipur-stonecraft-watermark.png";
  */
 function getWatermarkNormDims(sizePercent, logoRatio, cropAspect) {
   const normW = Math.max(0.08, Math.min(0.9, sizePercent / 100));
-  const normH = cropAspect > 0 && logoRatio > 0 ? (normW * cropAspect) / logoRatio : normW / (logoRatio || 5.23);
+  const normH = cropAspect > 0 && logoRatio > 0 ? (normW * cropAspect) / logoRatio : normW / (logoRatio || 5.6);
   return { normW, normH };
 }
 
@@ -91,7 +91,7 @@ export default function MobileImageStudio({
 
   // Real-time Crop Box Tracking (CSS pixels from Cropper.js)
   const [cropBoxData, setCropBoxData] = useState(null); // { left, top, width, height }
-  const [officialLogoRatio, setOfficialLogoRatio] = useState(1200 / 280);
+  const [officialLogoRatio, setOfficialLogoRatio] = useState(946 / 169);
   const [customLogoRatio, setCustomLogoRatio] = useState(null);
 
   // Processing & Loading State
@@ -141,7 +141,7 @@ export default function MobileImageStudio({
     const wmImg = new Image();
     wmImg.onload = () => {
       watermarkImgRef.current = wmImg;
-      setOfficialLogoRatio((wmImg.naturalWidth || 946) / (wmImg.naturalHeight || 181));
+      setOfficialLogoRatio((wmImg.naturalWidth || 946) / (wmImg.naturalHeight || 169));
     };
     wmImg.src = WATERMARK_SVG_URL;
   }, []);
@@ -575,7 +575,7 @@ export default function MobileImageStudio({
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
 
-      const logoRatio = (activeWm.naturalWidth || 946) / (activeWm.naturalHeight || 181);
+      const logoRatio = (activeWm.naturalWidth || 946) / (activeWm.naturalHeight || 169);
       const effectiveSizePercent = isSkipped ? 65 : watermarkSizePercent;
       const effectiveOpacity = isSkipped ? 0.4 : watermarkOpacity;
 
